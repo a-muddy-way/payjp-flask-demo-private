@@ -1,2 +1,6 @@
 Flask
 payjp
+Flask-Session
+python-dotenv
+google-generativeai
+requests

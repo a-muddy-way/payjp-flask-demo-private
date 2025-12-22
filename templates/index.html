@@ -1,10 +1,98 @@
 {% extends "layout.html" %}
 {% block content %}
-  <form action="/pay" method="post">
-    <article>
-      <label>1000円のお支払い</label>
-    </article>
+<div class="container">
+  <header>
+    <h1>📚 書籍購入サイト デモアプリ</h1>
+    <p class="subtitle">チャットで質問しながら、お気に入りの本を見つけて購入しよう!</p>
+  </header>
 
-    <script type="text/javascript" src="https://checkout.pay.jp" class="payjp-button" data-key="{{ public_key }}"></script>
-  </form>
+  <div class="main-layout">
+    <!-- チャットエリア -->
+    <div class="chat-section">
+      <h2>💬 チャットアシスタント</h2>
+      <div class="chat-messages" id="chat-messages">
+        <div class="message bot">
+          <div class="message-label">アシスタント</div>
+          <div class="message-text">こんにちは！私は書籍購入サイトのアシスタントです。どのような本をお探しですか？ 😊ご質問があればどうぞ。</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="メッセージを入力..." />
+        <button id="send-btn">送信</button>
+      </div>
+    </div>
+
+    <!-- 検索結果一覧エリア -->
+    <div class="books-section">
+      <h2>📖 検索結果一覧</h2>
+      <div id="books-list"></div>
+    </div>
+
+    <!-- カートエリア -->
+    <div class="cart-section">
+      <h2>🛒 カート</h2>
+      <div class="cart-items" id="cart-items">
+        <div class="empty-cart">
+          <p>カートは空です</p>
+          <p style="font-size: 0.9rem; margin-top: 10px;">書籍を追加してください</p>
+        </div>
+      </div>
+      <div class="cart-summary">
+        <div class="cart-total">
+          合計: <span id="cart-total">¥0</span>
+        </div>
+
+        <!-- カード選択セクション -->
+        <div class="card-selection-section">
+          <h3 style="margin-top: 20px; margin-bottom: 15px; color: var(--text-primary); font-size: 1.1rem;">💳
+            選択中のクレジットカード</h3>
+
+          <!-- よりお得なカードメッセージ -->
+          <div id="better-card-message" class="better-card-message" style="display: none;">
+            💡 よりお得なカードがあります！
+          </div>
+
+          {% if cards_info %}
+          <select id="card-select" class="card-dropdown" onchange="selectCard(this.value)">
+            {% for card in cards_info %}
+            <option value="{{ card.id }}" {% if card.id==selected_card_id %}selected{% endif %}>
+              {{ card.issuer }} **** {{ card.last4 }} - {{ card.feature }}
+            </option>
+            {% endfor %}
+          </select>
+          {% else %}
+          <div
+            style="background: rgba(231, 76, 60, 0.1); border: 1px solid var(--danger-color); border-radius: 8px; padding: 15px; color: var(--text-secondary); font-size: 0.9rem;">
+            <strong style="color: var(--danger-color);">⚠️ カード未登録</strong><br>
+            初期セットアップを実行してください:<br>
+            <code
+              style="background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 3px;">python init_customer.py</code>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- 決済ボタンセクション -->
+        <div id="payment-section" style="display: none; margin-top: 20px;">
+          <form id="checkout-form">
+            <button type="submit" id="submit-button" class="checkout-btn">
+              決済する
+            </button>
+          </form>
+        </div>
+
+        <!-- 購入履歴セクション -->
+        <div class="purchase-history-section">
+          <h3 style="margin-top: 20px; margin-bottom: 15px; color: var(--text-primary); font-size: 1.1rem;">📦 購入履歴</h3>
+          <div id="purchase-history-items">
+            <div class="empty-history">
+              <p style="text-align: center; color: var(--text-secondary); padding: 20px;">購入履歴はありません</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
 {% endblock %}
